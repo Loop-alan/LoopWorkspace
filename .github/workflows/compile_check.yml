@@ -25,11 +25,11 @@ env:
 
 jobs:
   compile:
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       - name: Select Xcode version
-        run: "sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer"
+        run: "sudo xcode-select --switch /Applications/Xcode_26.6.app/Contents/Developer"
 
       - name: Checkout
         uses: actions/checkout@v5
