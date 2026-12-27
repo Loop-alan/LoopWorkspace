@@ -4,6 +4,11 @@ name: Compile check
 # unit tests. No certificates, no TestFlight upload: just compiler errors and test results.
 on:
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: "Mac to build on: xcode-27 (GitHub) or blacksmith-6vcpu-macos-27 (Blacksmith, when GitHub's Macs aren't starting jobs)"
+        type: string
+        default: xcode-27
   push:
     branches: [adaptive-adjustments]
 
@@ -25,7 +30,7 @@ env:
 
 jobs:
   compile:
-    runs-on: xcode-27
+    runs-on: ${{ inputs.mac_runner || 'xcode-27' }}
     timeout-minutes: 90
     steps:
       - name: Select Xcode version

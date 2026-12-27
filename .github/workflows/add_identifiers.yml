@@ -2,6 +2,11 @@ name: 2. Add Identifiers
 run-name: Add Identifiers (${{ github.ref_name }})
 on:
   workflow_dispatch:
+    inputs:
+      mac_runner:
+        description: "Mac to build on: xcode-27 (GitHub) or blacksmith-6vcpu-macos-27 (Blacksmith, when GitHub's Macs aren't starting jobs)"
+        type: string
+        default: xcode-27
 
 env:
   FASTLANE_SKIP_UPDATE_CHECK: true
@@ -11,11 +16,13 @@ jobs:
     name: Validate
     uses: ./.github/workflows/validate_secrets.yml
     secrets: inherit
+    with:
+      mac_runner: ${{ inputs.mac_runner || 'xcode-27' }}
   
   identifiers:
     name: Add Identifiers
     needs: validate
-    runs-on: xcode-27
+    runs-on: ${{ inputs.mac_runner || 'xcode-27' }}
     steps:
       # Checks-out the repo
       - name: Checkout Repo
