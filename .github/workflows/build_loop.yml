@@ -190,7 +190,7 @@ jobs:
   build:
     name: Build
     needs: [check_certs, check_status]
-    runs-on: xcode-27
+    runs-on: blacksmith-6vcpu-macos-27
     permissions:
       contents: write
     if:
@@ -200,7 +200,17 @@ jobs:
         (vars.SCHEDULED_SYNC != 'false' && needs.check_status.outputs.NEW_COMMITS == 'true' )
     steps:
       - name: Select Xcode version
-        run: "sudo xcode-select --switch /Applications/Xcode_27.1.app/Contents/Developer"
+        # Xcode 27.1 if the machine has it, otherwise the newest Xcode 27.x. Stops if there is no
+        # Xcode 27 at all (builds need the iOS 27 SDK).
+        run: |
+          ls -d /Applications/Xcode* || true
+          X=/Applications/Xcode_27.1.app
+          [ -d "$X" ] || X=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$X" ] && /usr/bin/xcodebuild -version 2>/dev/null | grep -q "^Xcode 27"; then X=$(dirname "$(dirname "$(xcode-select -p)")"); fi
+          if [ -z "$X" ]; then echo "::error::No Xcode 27 on this machine"; exit 1; fi
+          echo "Using $X"
+          sudo xcode-select --switch "$X/Contents/Developer"
+          xcodebuild -version
 
       - name: Checkout Repo for building
         uses: actions/checkout@v5
