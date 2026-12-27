@@ -25,7 +25,7 @@ env:
 
 jobs:
   compile:
-    runs-on: blacksmith-6vcpu-macos-27
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - name: Select Xcode version
